@@ -12,6 +12,16 @@ public class AriesFeatures {
 
     private static final List<AriesFeature> FEATURES = new ArrayList<>();
 
+    // dev
+    public static final HypixelEnvironmentOverrideFeature HYPIXEL_ENVIRONMENT_OVERRIDE =
+        register(new HypixelEnvironmentOverrideFeature());
+
+    public static final MinecraftWarningLogSuppressionFeature MINECRAFT_WARNING_LOG_SUPPRESSION =
+        register(new MinecraftWarningLogSuppressionFeature());
+
+    public static final PropertyValidationErrorSuppressionFeature PROPERTY_VALIDATION_ERROR_SUPPRESSION =
+        register(new PropertyValidationErrorSuppressionFeature());
+
     // dungeons
     public static final OldMasterStarColoursFeature OLD_MASTER_STAR_COLOURS =
         register(new OldMasterStarColoursFeature());
@@ -34,16 +44,6 @@ public class AriesFeatures {
 
     // critter safari
     public static final UniqueCritterFeature UNIQUE_CRITTER = register(new UniqueCritterFeature());
-
-    // dev
-    public static final HypixelEnvironmentOverrideFeature HYPIXEL_ENVIRONMENT_OVERRIDE =
-        register(new HypixelEnvironmentOverrideFeature());
-
-    public static final MinecraftWarningLogSuppressionFeature MINECRAFT_WARNING_LOG_SUPPRESSION =
-        register(new MinecraftWarningLogSuppressionFeature());
-
-    public static final YggdrasilLogSuppressionFeature YGGDRASIL_LOG_SUPPRESSION =
-        register(new YggdrasilLogSuppressionFeature());
 
     // settings
     public static final GUILocationButtonFeature GUI_LOCATION_BUTTON = register(new GUILocationButtonFeature());

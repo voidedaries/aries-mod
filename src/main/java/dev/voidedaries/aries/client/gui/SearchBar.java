@@ -1,5 +1,7 @@
 package dev.voidedaries.aries.client.gui;
 
+import net.minecraft.client.Minecraft;
+
 public class SearchBar {
     private static final int MAX_CHAR_LENGTH = 50;
 
@@ -73,18 +75,26 @@ public class SearchBar {
         }
     }
 
-    public void backspace() {
-        if (hasSelection()) {
-            deleteSelection();
+    public void append(String value) {
+        if (value == null || value.isEmpty()) {
             return;
         }
 
-        if (cursorPosition > 0) {
-            text.deleteCharAt(cursorPosition - 1);
-            cursorPosition--;
-            selectionAnchor = cursorPosition;
+        if (hasSelection()) {
+            deleteSelection();
         }
 
+        int available = MAX_CHAR_LENGTH - text.length();
+
+        if (available <= 0) {
+            return;
+        }
+
+        String insertion = value.substring(0, Math.min(value.length(), available));
+
+        text.insert(cursorPosition, insertion);
+        cursorPosition += insertion.length();
+        selectionAnchor = cursorPosition;
         resetCursorBlink();
     }
 
@@ -96,6 +106,21 @@ public class SearchBar {
 
         if (cursorPosition < text.length()) {
             text.deleteCharAt(cursorPosition);
+        }
+
+        resetCursorBlink();
+    }
+
+    public void backspace() {
+        if (hasSelection()) {
+            deleteSelection();
+            return;
+        }
+
+        if (cursorPosition > 0) {
+            text.deleteCharAt(cursorPosition - 1);
+            cursorPosition--;
+            selectionAnchor = cursorPosition;
         }
 
         resetCursorBlink();
@@ -180,7 +205,15 @@ public class SearchBar {
     }
 
     public void setFocused(boolean focused) {
+        if (this.focused == focused) {
+            return;
+        }
+
         this.focused = focused;
+
+        //? if 26.3
+        Minecraft.getInstance().textInputManager().onTextInputFocusChange(this, focused);
+
         resetCursorBlink();
     }
 

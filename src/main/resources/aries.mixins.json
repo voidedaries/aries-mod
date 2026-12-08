@@ -6,7 +6,7 @@
   "mixins": [
     "LivingEntityMixin",
     "ScoreboardMixin",
-    "YggdrasilServicesKeyInfoMixin"
+    "MinecraftServicesKeyInfoMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessorMixin",

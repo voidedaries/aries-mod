@@ -1,5 +1,6 @@
 package dev.voidedaries.aries.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.voidedaries.aries.client.AriesConfig;
 import dev.voidedaries.aries.client.feature.types.AriesCategory;
 import dev.voidedaries.aries.client.feature.types.ColorConfig;
@@ -10,8 +11,13 @@ import dev.voidedaries.aries.client.render.feature.ConfigTypeRenderer;
 import dev.voidedaries.aries.client.feature.types.interaction.OpenColorPicker;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
+//? if 26.3
+import com.mojang.blaze3d.Blaze3D;
+//? if 26.2
+//import net.minecraft.util.Util;
+
+//? if 26.3
+import java.net.URI;
 
 import java.util.List;
 
@@ -37,14 +43,18 @@ public class AriesScreenMouseHandling {
         int mouseX = (int) event.x();
         int mouseY = (int) event.y();
 
-        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT && event.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT && event.button() != InputConstants.MOUSE_BUTTON_RIGHT) {
             return false;
         }
 
         AriesScreen.SocialButton social = screen.getHoveredSocial(mouseX, mouseY);
 
         if (social != null) {
-            Util.getPlatform().openUri(social.url());
+            //? if 26.3
+            Blaze3D.openUri(URI.create(social.url()));
+
+            //? if 26.2
+            //Util.getPlatform().openUri(social.url());
             return true;
         }
 
@@ -280,12 +290,12 @@ public class AriesScreenMouseHandling {
                 }
 
                 if (interaction.config() instanceof SliderValue slider) {
-                    if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                    if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
                         screen.setEditingState(new SliderEditState(slider));
                         return true;
                     }
 
-                    if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                    if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                         screen.setActiveSlider(interaction);
                         ConfigTypeRenderer.updateSlider(mouseX, interaction);
                         return true;
@@ -293,7 +303,7 @@ public class AriesScreenMouseHandling {
                 }
 
                 if (interaction.config() instanceof ColorConfig color) {
-                    if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                    if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
                         screen.setEditingState(new ColorEditState(color));
                         return true;
                     }

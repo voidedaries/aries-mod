@@ -11,6 +11,12 @@ public class KeybindConfig extends AriesConfigType<Integer> {
     public static final KeyMapping.Category ARIES_CATEGORY =
         KeyMapping.Category.register(Aries.id("main_category"));
 
+    //? if 26.2
+    //InputConstants.Type type = InputConstants.Type.KEYSYM;
+
+    //? if 26.3
+    InputConstants.Type type = InputConstants.Type.KEYBOARD;
+
     public KeybindConfig(String key, Integer defaultKey) {
         super(key, defaultKey);
     }
@@ -19,7 +25,7 @@ public class KeybindConfig extends AriesConfigType<Integer> {
         keyMapping = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                 "key.aries." + getKey(),
-                InputConstants.Type.KEYSYM,
+                type,
                 get(),
                 ARIES_CATEGORY
             )
@@ -33,7 +39,7 @@ public class KeybindConfig extends AriesConfigType<Integer> {
             return ((KeyMappingMixin) keyMapping).aries$getBoundKey();
         }
 
-        return InputConstants.Type.KEYSYM.getOrCreate(get());
+        return type.getOrCreate(get());
     }
 
     @Override
@@ -52,7 +58,7 @@ public class KeybindConfig extends AriesConfigType<Integer> {
             keyMapping.setKey(
                 get() == InputConstants.UNKNOWN.getValue()
                     ? InputConstants.UNKNOWN
-                    : InputConstants.Type.KEYSYM.getOrCreate(get())
+                    : type.getOrCreate(get())
             );
 
             KeyMapping.resetMapping();

@@ -1,6 +1,9 @@
 package dev.voidedaries.aries.client.feature.features;
 
-import com.mojang.blaze3d.textures.GpuTexture;
+//?if 26.2
+//import com.mojang.blaze3d.textures.GpuTexture;
+//?if 26.3
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import dev.voidedaries.aries.client.feature.AriesFeature;
 import dev.voidedaries.aries.client.feature.types.AriesCategory;
 import dev.voidedaries.aries.client.feature.types.BooleanConfig;

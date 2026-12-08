@@ -6,7 +6,6 @@ import dev.voidedaries.aries.client.feature.types.interaction.SliderValue;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
 
 public class AriesScreenKeyboardHandling {
     private final AriesScreen screen;
@@ -18,7 +17,7 @@ public class AriesScreenKeyboardHandling {
     public boolean charTyped(@NonNull CharacterEvent event) {
 
         if (screen.getSearchBar().isFocused()) {
-            screen.getSearchBar().append((char) event.codepoint());
+            screen.getSearchBar().append(event.codepointAsString());
             screen.updateSearchCategory();
             return true;
         }
@@ -37,23 +36,23 @@ public class AriesScreenKeyboardHandling {
         if (screen.getSearchBar().isFocused()) {
             SearchBar searchBar = screen.getSearchBar();
 
-            boolean shift = (event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
-            boolean control = (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0;
+            boolean shift = (event.modifiers() & InputConstants.MOD_SHIFT) != 0;
+            boolean control = (event.modifiers() & InputConstants.MOD_CONTROL) != 0;
 
             switch (event.key()) {
-                case GLFW.GLFW_KEY_BACKSPACE -> {
+                case InputConstants.KEY_BACKSPACE -> {
                     searchBar.backspace();
                     screen.updateSearchCategory();
                     return true;
                 }
 
-                case GLFW.GLFW_KEY_DELETE -> {
+                case InputConstants.KEY_DELETE -> {
                     searchBar.delete();
                     screen.updateSearchCategory();
                     return true;
                 }
 
-                case GLFW.GLFW_KEY_LEFT -> {
+                case InputConstants.KEY_LEFT -> {
                     if (control) {
                         searchBar.moveCursorByWord(-1, shift);
                     } else {
@@ -63,7 +62,7 @@ public class AriesScreenKeyboardHandling {
                     return true;
                 }
 
-                case GLFW.GLFW_KEY_RIGHT -> {
+                case InputConstants.KEY_RIGHT -> {
                     if (control) {
                         searchBar.moveCursorByWord(1, shift);
                     } else {
@@ -73,14 +72,14 @@ public class AriesScreenKeyboardHandling {
                     return true;
                 }
 
-                case GLFW.GLFW_KEY_A -> {
+                case InputConstants.KEY_A -> {
                     if (control) {
                         searchBar.selectAll();
                         return true;
                     }
                 }
 
-                case GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_ENTER -> {
+                case InputConstants.KEY_ESCAPE -> {
                     searchBar.setFocused(false);
                     return true;
                 }
@@ -89,7 +88,7 @@ public class AriesScreenKeyboardHandling {
 
         if (screen.getListeningKeybind() != null) {
 
-            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+            if (event.key() == InputConstants.KEY_ESCAPE) {
                 screen.getListeningKeybind().set(InputConstants.UNKNOWN.getValue());
                 AriesConfig.save();
 
@@ -107,12 +106,12 @@ public class AriesScreenKeyboardHandling {
         // text editing
         if (screen.getEditingState() != null) {
             switch (event.key()) {
-                case GLFW.GLFW_KEY_ESCAPE -> {
+                case InputConstants.KEY_ESCAPE -> {
                     screen.setEditingState(null);
                     return true;
                 }
 
-                case GLFW.GLFW_KEY_ENTER -> {
+                case InputConstants.KEY_RETURN -> {
                     if (screen.getEditingState().apply()) {
                         AriesConfig.save();
                     }
@@ -121,7 +120,7 @@ public class AriesScreenKeyboardHandling {
                     return true;
                 }
 
-                case GLFW.GLFW_KEY_BACKSPACE -> {
+                case InputConstants.KEY_BACKSPACE -> {
                     screen.getEditingState().backspace();
                     return true;
                 }
@@ -130,22 +129,22 @@ public class AriesScreenKeyboardHandling {
             return true;
         }
 
-        if (screen.getActiveColorPicker() != null && event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (screen.getActiveColorPicker() != null && event.key() == InputConstants.KEY_ESCAPE) {
             screen.closeColorPicker();
             return true;
         }
 
         if (screen.getActiveSlider() != null && screen.getActiveSlider().config() instanceof SliderValue slider) {
-            int amount = ((event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0) ? 10 : 1;
+            int amount = ((event.modifiers() & InputConstants.MOD_SHIFT) != 0) ? 10 : 1;
 
             switch (event.key()) {
-                case GLFW.GLFW_KEY_LEFT -> {
+                case InputConstants.KEY_LEFT -> {
                     slider.step(-amount);
                     AriesConfig.save();
                     return true;
                 }
 
-                case GLFW.GLFW_KEY_RIGHT -> {
+                case InputConstants.KEY_RIGHT -> {
                     slider.step(amount);
                     AriesConfig.save();
                     return true;

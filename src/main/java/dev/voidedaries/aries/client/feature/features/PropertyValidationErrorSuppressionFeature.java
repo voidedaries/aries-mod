@@ -5,15 +5,15 @@ import dev.voidedaries.aries.client.feature.types.AriesCategory;
 import dev.voidedaries.aries.client.feature.types.BooleanConfig;
 import net.minecraft.network.chat.Component;
 
-public class YggdrasilLogSuppressionFeature extends AriesFeature {
+public class PropertyValidationErrorSuppressionFeature extends AriesFeature {
     public final BooleanConfig enabled = addConfig(
-        new BooleanConfig("yggdrasil_log_suppression.enabled", true)
+        new BooleanConfig("property_validation_error_suppression.enabled", true)
     );
 
-    public YggdrasilLogSuppressionFeature() {
+    public PropertyValidationErrorSuppressionFeature() {
         super(
-            Component.translatable("gui.category.dev.yggdrasil_log_suppression.name"),
-            Component.translatable("gui.category.dev.yggdrasil_log_suppression.description"),
+            Component.translatable("gui.category.dev.property_validation_error_suppression.name"),
+            Component.translatable("gui.category.dev.property_validation_error_suppression.description"),
             AriesCategory.DEV
         );
     }

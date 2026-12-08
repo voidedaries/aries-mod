@@ -1,6 +1,8 @@
 package dev.voidedaries.aries.client.resourcepack;
 
 import com.google.common.hash.HashCode;
+import dev.voidedaries.aries.Aries;
+import net.minecraft.SharedConstants;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,6 +22,10 @@ public final class PersistentHypixelPack {
 
     public static void init(Path gameDir) {
         metadataFile = gameDir.resolve(ServerResourcePackCache.CACHE_DIR).resolve("last-active.properties");
+    }
+
+    private static String getMinecraftVersion() {
+        return SharedConstants.getCurrentVersion().name();
     }
 
     public static void setPendingPack(UUID id, HashCode hash, Path path) {
@@ -51,10 +57,6 @@ public final class PersistentHypixelPack {
         return pendingPack != null && pendingPackOffered;
     }
 
-    public static void resetPendingPackOffered() {
-        pendingPackOffered = false;
-    }
-
     public static void clearPendingPack() {
         pendingPack = null;
         pendingPackOffered = false;
@@ -77,6 +79,7 @@ public final class PersistentHypixelPack {
         Properties properties = new Properties();
         properties.setProperty("uuid", id.toString());
         properties.setProperty("sha1", hash.toString());
+        properties.setProperty("minecraftVersion", getMinecraftVersion());
 
         Path temporary = metadataFile.resolveSibling(metadataFile.getFileName() + ".tmp");
 
@@ -115,6 +118,19 @@ public final class PersistentHypixelPack {
 
         try (InputStream input = Files.newInputStream(metadataFile)) {
             properties.load(input);
+
+            String savedVersion = properties.getProperty("minecraftVersion");
+            String currentVersion = getMinecraftVersion();
+
+            if (!currentVersion.equals(savedVersion)) {
+                Aries.warn(
+                    "Ignoring persistent Hypixel pack from Minecraft {} (curremt version: {})",
+                    savedVersion,
+                    currentVersion
+                );
+
+                return null;
+            }
 
             UUID id = UUID.fromString(properties.getProperty("uuid"));
             HashCode hash = HashCode.fromString(properties.getProperty("sha1"));

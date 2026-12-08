@@ -32,11 +32,11 @@ public class AvatarRendererMixin {
             return;
         }
 
-        poseStack.mulPose(
-            Axis.YP.rotationDegrees(
-                (System.currentTimeMillis() % 3600) / 0.5f
-            )
-        );
+        //? if 26.2
+        //poseStack.mulPose(Axis.YP.rotationDegrees((System.currentTimeMillis() % 3600) / 0.5f));
+
+        //? if 26.3
+        poseStack.rotateDegrees(Axis.YP, (System.currentTimeMillis() % 3600) / 0.5f);
     }
 
     @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"))
@@ -112,7 +112,12 @@ public class AvatarRendererMixin {
         }
 
         poseStack.translate(0.0F, (state.boundingBoxHeight + 0.1F) / entityScale, 0.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees((1.0F - appearance.rotation()) * 90.0F));
+
+        //? if 26.2
+        //poseStack.mulPose(Axis.ZP.rotationDegrees((1.0F - appearance.rotation()) * 90.0F));
+
+        //? if 26.3
+        poseStack.rotateDegrees(Axis.ZP, (1.0F - appearance.rotation()) * 90.0F);
     }
 
 }

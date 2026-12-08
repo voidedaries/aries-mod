@@ -13,6 +13,7 @@ import dev.voidedaries.aries.client.feature.types.ListConfig;
 import dev.voidedaries.aries.client.feature.types.interaction.*;
 import dev.voidedaries.aries.client.render.feature.ConfigInteraction;
 import dev.voidedaries.aries.client.render.feature.ConfigTypeRenderer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -1228,10 +1229,6 @@ public class AriesScreen extends Screen {
         return scrollOffset;
     }
 
-    public int getCategoryScrollOffset() {
-        return categoryScrollOffset;
-    }
-
     public int getCategoryContentHeight() {
         List<AriesCategory> categories = getSelectableCategories();
 
@@ -1292,7 +1289,18 @@ public class AriesScreen extends Screen {
     }
 
     public void setEditingState(EditState state) {
+        //? if 26.3 {
+        boolean wasEditing = this.editingState != null;
+        boolean isEditing = state != null;
+        //?}
+
         editingState = state;
+
+        //? if 26.3 {
+        if (wasEditing != isEditing) {
+            Minecraft.getInstance().textInputManager().onTextInputFocusChange(this, isEditing);
+        }
+        //?}
     }
 
     // keybinds
@@ -1416,10 +1424,7 @@ public class AriesScreen extends Screen {
     @Override
     public void onClose() {
         if (parent != null) {
-            //? if 26.2
             minecraft.gui.setScreen(parent);
-            //? if 26.1.2
-            //minecraft.setScreen(parent);
             return;
         }
 

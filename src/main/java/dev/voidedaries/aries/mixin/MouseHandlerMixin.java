@@ -1,7 +1,8 @@
 package dev.voidedaries.aries.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
+//? if 26.2
+//import com.mojang.blaze3d.platform.Window;
 import dev.voidedaries.aries.client.feature.AriesFeatures;
 import dev.voidedaries.aries.client.gui.TooltipScrollState;
 import net.minecraft.client.Minecraft;
@@ -25,13 +26,9 @@ public class MouseHandlerMixin {
     @ModifyVariable(method = "onScroll", at = @At(value = "STORE"), name = "wheel")
     private int aries$scrollChat(int wheel) {
         if (AriesFeatures.SCROLL_PEEK_CHAT.isEnabled() && AriesFeatures.PEEK_CHAT.isDown()) {
-            //? if >=26.2 {
             Minecraft.getInstance().gui.hud.getChat().scrollChat(wheel);
-             //?}
-            //? if <26.2 {
-            /*Minecraft.getInstance().gui.getChat().scrollChat(wheel);
-            *///?}
         }
+
         return wheel;
     }
 
@@ -45,13 +42,23 @@ public class MouseHandlerMixin {
             return;
         }
 
-        Window window = Minecraft.getInstance().getWindow();
+        //? if 26.2 {
+        /*Window window = Minecraft.getInstance().getWindow();
 
         boolean ctrlDown = InputConstants.isKeyDown(window, InputConstants.KEY_LCONTROL)
             || InputConstants.isKeyDown(window, InputConstants.KEY_RCONTROL);
 
         boolean shiftDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT)
             || InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RSHIFT);
+        *///?}
+
+        //? if 26.3 {
+        boolean ctrlDown = InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
+            || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
+
+        boolean shiftDown = InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
+            || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
+        //?}
 
         int amount = (int) (-vertical * 10);
 

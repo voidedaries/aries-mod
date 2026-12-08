@@ -82,8 +82,8 @@ public class ModLanguageProvider extends FabricLanguageProvider {
 
         addTranslation(
             translations, AriesCategory.DEV,
-            "yggdrasil_log_suppression",
-            "Suppress Yggdrasil Errors",
+            "property_validation_error_suppression",
+            "Suppress Property Validation Errors",
             "hides repeated texture signature errors from the log."
         );
 

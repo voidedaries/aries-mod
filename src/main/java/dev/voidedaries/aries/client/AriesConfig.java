@@ -350,7 +350,10 @@ public class AriesConfig {
         }
 
         if (option instanceof KeybindConfig k) {
-            return new JsonPrimitive(InputConstants.Type.KEYSYM.getOrCreate(k.getDefaultValue()).getName());
+            //? if 26.2
+            //return new JsonPrimitive(InputConstants.Type.KEYSYM.getOrCreate(k.getDefaultValue()).getName());
+            //? if 26.3
+            return new JsonPrimitive(InputConstants.Type.KEYBOARD.getOrCreate(k.getDefaultValue()).getName());
         }
 
         if (option instanceof ColorConfig c) {

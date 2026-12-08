@@ -1,7 +1,6 @@
 package dev.voidedaries.aries.auth;
 
 import com.mojang.authlib.exceptions.AuthenticationException;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 
@@ -23,11 +22,9 @@ public final class MinecraftAuthentication {
         Minecraft minecraft = Minecraft.getInstance();
         User user = minecraft.getUser();
 
-        MinecraftSessionService sessionService = minecraft.services().sessionService();
-
         String serverId = UUID.randomUUID().toString();
 
-        sessionService.joinServer(user.getProfileId(), user.getAccessToken(), serverId);
+        minecraft.services().sessionService().joinServer(user.getProfileId(), user.getAccessToken(), serverId);
 
         return serverId;
     }

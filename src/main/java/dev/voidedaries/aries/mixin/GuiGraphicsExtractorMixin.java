@@ -24,7 +24,8 @@ public abstract class GuiGraphicsExtractorMixin {
     @Final
     private Matrix3x2fStack pose;
 
-    @Inject(method = "tooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;positionTooltip(IIIIII)Lorg/joml/Vector2ic;"))
+    //? if 26.2 {
+    /*@Inject(method = "tooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;positionTooltip(IIIIII)Lorg/joml/Vector2ic;"))
     private void aries$captureTooltip(
         Font font,
         List<ClientTooltipComponent> lines,
@@ -36,8 +37,26 @@ public abstract class GuiGraphicsExtractorMixin {
     ) {
         TooltipScrollState.setTooltip(lines);
     }
+    *///?}
 
-    @Inject(method = "tooltip", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
+    //? if 26.3 {
+    @Inject(method = "tooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;positionTooltip(IIIIII)Lorg/joml/Vector2ic;"))
+    private void aries$captureTooltip(
+        Font font,
+        List<ClientTooltipComponent> lines,
+        int xo,
+        int yo,
+        ClientTooltipPositioner positioner,
+        @Nullable Identifier style,
+        boolean anotherFlag,
+        CallbackInfo ci
+    ) {
+        TooltipScrollState.setTooltip(lines);
+    }
+    //?}
+
+    //? if 26.2 {
+    /*@Inject(method = "tooltip", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
     private void aries$applyTooltipScroll(
         Font font,
         List<ClientTooltipComponent> lines,
@@ -57,5 +76,30 @@ public abstract class GuiGraphicsExtractorMixin {
 
         this.pose.translate(scrollX, scrollY);
     }
+    *///?}
+
+    //? if 26.3 {
+    @Inject(method = "tooltip", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
+    private void aries$applyTooltipScroll(
+        Font font,
+        List<ClientTooltipComponent> lines,
+        int xo,
+        int yo,
+        ClientTooltipPositioner positioner,
+        @Nullable Identifier style,
+        boolean anotherFlag,
+        CallbackInfo ci
+    ) {
+        float scrollX = TooltipScrollState.getScrollX();
+        float scrollY = TooltipScrollState.getScrollY();
+        float scale = TooltipScrollState.getScale();
+
+        this.pose.translate(xo, yo);
+        this.pose.scale(scale, scale);
+        this.pose.translate(-xo, -yo);
+
+        this.pose.translate(scrollX, scrollY);
+    }
+    //?}
 
 }

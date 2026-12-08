@@ -67,10 +67,7 @@ public class AriesHudManager {
 
         handleResolutionChange(screenWidth, screenHeight);
 
-        //? if 26.2
         Screen screen = minecraft.gui.screen();
-        //? if 26.1.2
-        //Screen screen = minecraft.screen;
 
         if (screen instanceof GUILocationsScreen) {
             return;

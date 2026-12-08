@@ -1,5 +1,6 @@
 package dev.voidedaries.aries.client.gui.location;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.voidedaries.aries.client.AriesConfig;
 import dev.voidedaries.aries.client.feature.AriesFeature;
 import dev.voidedaries.aries.client.gui.AriesScreen;
@@ -12,7 +13,9 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
+
+//? if 26.2
+//import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
 import java.util.List;
@@ -266,7 +269,8 @@ public class GUILocationsScreen extends Screen {
         return null;
     }
 
-    private boolean isShiftDown() {
+    //? if 26.2 {
+    /*private boolean isShiftDown() {
         long window = Minecraft.getInstance().getWindow().handle();
 
         return GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
@@ -279,6 +283,19 @@ public class GUILocationsScreen extends Screen {
         return GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
             || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
     }
+    *///?}
+
+    //? if 26.3 {
+    private boolean isShiftDown() {
+        return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
+            || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
+    }
+
+    private boolean isControlDown() {
+        return InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
+            || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
+    }
+    //?}
 
     private void moveSelectedHud(int deltaX, int deltaY) {
         if (selectedHud == null) {
@@ -459,7 +476,8 @@ public class GUILocationsScreen extends Screen {
 
         contextMenuX = Math.clamp(x, 0, width - CONTEXT_MENU_WIDTH);
         contextMenuY = Math.clamp(y, 0, height - getContextMenuHeight());
-        hoveredContextAction = getContextMenuAction(x, y);
+
+        hoveredContextAction = null;
     }
 
     private void renderContextMenu(GuiGraphicsExtractor graphics) {
@@ -607,22 +625,22 @@ public class GUILocationsScreen extends Screen {
         }
 
         switch (event.key()) {
-            case GLFW.GLFW_KEY_LEFT -> {
+            case InputConstants.KEY_LEFT -> {
                 moveSelectedHud(-1, 0);
                 return true;
             }
 
-            case GLFW.GLFW_KEY_RIGHT -> {
+            case InputConstants.KEY_RIGHT -> {
                 moveSelectedHud(1, 0);
                 return true;
             }
 
-            case GLFW.GLFW_KEY_UP -> {
+            case InputConstants.KEY_UP -> {
                 moveSelectedHud(0, -1);
                 return true;
             }
 
-            case GLFW.GLFW_KEY_DOWN -> {
+            case InputConstants.KEY_DOWN -> {
                 moveSelectedHud(0, 1);
                 return true;
             }
@@ -646,7 +664,75 @@ public class GUILocationsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_2) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+
+            // handle content menu selection
+            if (contextHud != null) {
+                ContextMenuAction action = getContextMenuAction(event.x(), event.y());
+
+                if (action != null) {
+                    handleContextMenuAction(action);
+                    return true;
+                }
+
+                contextHud = null;
+                hoveredContextAction = null;
+                return true;
+            }
+
+            for (HudRenderable hud : AriesHudManager.getHudElements()) {
+                if (!hud.isHudEnabled()) {
+                    continue;
+                }
+
+                HudBounds bounds = hudBounds.get(hud);
+
+                if (bounds == null) {
+                    continue;
+                }
+
+                ResizeHandle handle = getResizeHandle(event.x(), event.y(), bounds);
+
+                if (handle != null) {
+                    selectHud(hud);
+
+                    resizingHud = hud;
+                    resizeHandle = handle;
+                    resizeStartScale = hud.getHudPosition().getScale();
+                    resizeStartBounds = bounds;
+
+                    return true;
+                }
+
+                if (ScreenHelper.isHovered(
+                    event.x(), event.y(),
+                    bounds.x(), bounds.y(),
+                    bounds.width(), bounds.height()
+                )) {
+                    selectHud(hud);
+
+                    HudPosition hudPosition = hud.getHudPosition();
+
+                    draggableHud = hud;
+                    dragOffsetX = (int) event.x() - hudPosition.getX();
+                    dragOffsetY = (int) event.y() - hudPosition.getY();
+
+                    return true;
+                }
+            }
+
+            deselectHud();
+
+            return true;
+        }
+
+        if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+            if (contextHud != null) {
+                contextHud = null;
+                hoveredContextAction = null;
+                return true;
+            }
+
             for (HudRenderable hud : AriesHudManager.getHudElements()) {
                 if (!hud.isHudEnabled()) {
                     continue;
@@ -670,81 +756,21 @@ public class GUILocationsScreen extends Screen {
                 }
             }
 
-            contextHud = null;
             return true;
         }
-
-        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_1) {
-            return super.mouseClicked(event, doubleClick);
-        }
-
-        if (contextHud != null) {
-            ContextMenuAction action = getContextMenuAction(event.x(), event.y());
-
-            if (action != null) {
-                handleContextMenuAction(action);
-                return true;
-            }
-
-            contextHud = null;
-            return true;
-        }
-
-        for (HudRenderable hud : AriesHudManager.getHudElements()) {
-            if (!hud.isHudEnabled()) {
-                continue;
-            }
-
-            HudBounds bounds = hudBounds.get(hud);
-
-            if (bounds == null) {
-                continue;
-            }
-
-            ResizeHandle handle = getResizeHandle(event.x(), event.y(), bounds);
-
-            if (handle != null) {
-                selectHud(hud);
-
-                resizingHud = hud;
-                resizeHandle = handle;
-                resizeStartScale = hud.getHudPosition().getScale();
-                resizeStartBounds = bounds;
-
-                return true;
-            }
-
-            HudPosition position = hud.getHudPosition();
-
-            if (ScreenHelper.isHovered(
-                event.x(), event.y(),
-                bounds.x(), bounds.y(),
-                bounds.width(), bounds.height()
-            )) {
-                selectHud(hud);
-                draggableHud = hud;
-
-                dragOffsetX = (int) event.x() - position.getX();
-                dragOffsetY = (int) event.y() - position.getY();
-
-                return true;
-            }
-        }
-
-        deselectHud();
 
         return super.mouseClicked(event, doubleClick);
     }
 
     @Override
     public boolean mouseDragged(@NonNull MouseButtonEvent event, double dragX, double dragY) {
-        if (resizingHud != null && event.button() == 0) {
+        if (resizingHud != null && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             resizeHud(event.x(), event.y());
 
             return true;
         }
 
-        if (draggableHud == null || event.button() != 0) {
+        if (draggableHud == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseDragged(event, dragX, dragY);
         }
 
@@ -773,7 +799,7 @@ public class GUILocationsScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (resizingHud != null) {
                 resizingHud = null;
                 resizeHandle = null;
@@ -810,10 +836,6 @@ public class GUILocationsScreen extends Screen {
     @Override
     public void onClose() {
         AriesConfig.save();
-
-        //? if 26.2
         minecraft.gui.setScreen(parent);
-        //? if 26.1.2
-        //minecraft.setScreen(parent);
     }
 }
